@@ -200,7 +200,8 @@ class AppGUI(tk.Tk):
     def _estado(self, mensaje: str, color: str = EXITO) -> None:
         if not hasattr(self, "barra_estado") or not self.barra_estado.winfo_exists():
             return
-        self.barra_estado.configure(text=f"  ✔ {mensaje}", fg=color)
+        icono = "✖" if color == ERROR else "✔"
+        self.barra_estado.configure(text=f"  {icono} {mensaje}", fg=color)
         if self._id_estado:
             self.after_cancel(self._id_estado)
         self._id_estado = self.after(4000, lambda: self.barra_estado.winfo_exists()
