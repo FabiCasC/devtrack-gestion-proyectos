@@ -35,6 +35,17 @@ source venv/bin/activate     # macOS / Linux
 pip install -r requirements.txt
 ```
 
+## Ejecución
+
+```bash
+python main.py             # pregunta el modo: 1) interfaz gráfica  2) consola
+python main.py --gui       # abre directamente la interfaz gráfica
+python main.py --consola   # abre directamente la consola
+```
+
+El detalle de cada pantalla y el guion de la demostración están en
+`docs/04_manual_usuario.md`.
+
 ## Pruebas
 
 ```bash
