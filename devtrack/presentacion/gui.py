@@ -200,8 +200,7 @@ class AppGUI(tk.Tk):
     def _estado(self, mensaje: str, color: str = EXITO) -> None:
         if not hasattr(self, "barra_estado") or not self.barra_estado.winfo_exists():
             return
-        icono = "✖" if color == ERROR else "✔"
-        self.barra_estado.configure(text=f"  {icono} {mensaje}", fg=color)
+        self.barra_estado.configure(text=f"  {mensaje}", fg=color)
         if self._id_estado:
             self.after_cancel(self._id_estado)
         self._id_estado = self.after(4000, lambda: self.barra_estado.winfo_exists()
@@ -233,46 +232,40 @@ class AppGUI(tk.Tk):
         tk.Label(centro, text="Gestión de Proyectos de Desarrollo de Software",
                  font=(FUENTE, 13), bg=FONDO, fg=TEXTO).pack()
         tk.Label(centro, text=self.servicio.config.obtener("empresa", ""), font=F_TEXTO,
-                 bg=FONDO, fg=TEXTO_SUAVE).pack(pady=(2, 26))
-        tk.Label(centro, text="Selecciona un usuario para ingresar", font=F_NEGRITA,
-                 bg=FONDO, fg=TEXTO).pack(pady=(0, 12))
+                 bg=FONDO, fg=TEXTO_SUAVE).pack(pady=(2, 24))
 
-        rejilla = tk.Frame(centro, bg=FONDO)
-        rejilla.pack()
-        for indice, usuario in enumerate(self.usuarios):
-            self._tarjeta_usuario(rejilla, usuario).grid(row=indice // 3, column=indice % 3,
-                                                         padx=10, pady=10)
+        tarjeta = tk.Frame(centro, bg=TARJETA, highlightthickness=1, highlightbackground=BORDE)
+        tarjeta.pack()
+        interior = tk.Frame(tarjeta, bg=TARJETA)
+        interior.pack(padx=36, pady=28)
+        tk.Label(interior, text="Iniciar sesión", font=F_SUBTITULO, bg=TARJETA,
+                 fg=TEXTO).pack(anchor="w", pady=(0, 14))
+        self._etiqueta(interior, "Correo", font=F_PEQUENA).pack(anchor="w")
+        correo = ttk.Entry(interior, width=36)
+        correo.pack(anchor="w", pady=(2, 12))
+        self._etiqueta(interior, "Contraseña", font=F_PEQUENA).pack(anchor="w")
+        contrasena = ttk.Entry(interior, width=36, show="•")
+        contrasena.pack(anchor="w", pady=(2, 6))
+        mensaje = tk.Label(interior, text="", bg=TARJETA, fg=ERROR, font=F_PEQUENA,
+                           anchor="w")
+        mensaje.pack(fill="x", pady=(0, 10))
 
-    def _tarjeta_usuario(self, padre: tk.Misc, usuario: Usuario) -> tk.Frame:
-        tarjeta = tk.Frame(padre, bg=TARJETA, highlightthickness=1, highlightbackground=BORDE,
-                           width=250, height=92, cursor="hand2")
-        tarjeta.pack_propagate(False)
-        lienzo = tk.Canvas(tarjeta, width=52, height=52, bg=TARJETA, highlightthickness=0,
-                           cursor="hand2")
-        lienzo.create_oval(2, 2, 50, 50, fill=COLOR_ROL[usuario.rol], outline="")
-        lienzo.create_text(26, 26, text=iniciales(usuario.nombre), fill="white",
-                           font=(FUENTE, 13, "bold"))
-        lienzo.pack(side="left", padx=(16, 12))
-        textos = tk.Frame(tarjeta, bg=TARJETA, cursor="hand2")
-        textos.pack(side="left", fill="y", pady=20)
-        nombre = tk.Label(textos, text=usuario.nombre, font=F_NEGRITA, bg=TARJETA, fg=TEXTO,
-                          anchor="w", cursor="hand2")
-        nombre.pack(fill="x")
-        rol = tk.Label(textos, text=usuario.rol.value, font=F_PEQUENA, bg=TARJETA,
-                       fg=TEXTO_SUAVE, anchor="w", cursor="hand2")
-        rol.pack(fill="x")
+        def ingresar(_evento=None):
+            try:
+                usuario = self.servicio.iniciar_sesion(correo.get(), contrasena.get())
+            except DevTrackError as error:
+                mensaje.configure(text=str(error))
+                contrasena.delete(0, "end")
+                return
+            self.iniciar_sesion(usuario)
 
-        def entrar(_evento=None, u=usuario):
-            self.iniciar_sesion(u)
-
-        def resaltar(activo: bool):
-            tarjeta.configure(highlightbackground=ACENTO if activo else BORDE)
-
-        for widget in (tarjeta, lienzo, textos, nombre, rol):
-            widget.bind("<Button-1>", entrar)
-            widget.bind("<Enter>", lambda _e: resaltar(True))
-            widget.bind("<Leave>", lambda _e: resaltar(False))
-        return tarjeta
+        self._boton(interior, "Ingresar", ingresar).pack(fill="x")
+        for campo in (correo, contrasena):
+            campo.bind("<Return>", ingresar)
+        correo.focus_set()
+        tk.Label(centro, text="Las cuentas de demostración se encuentran en el manual de "
+                              "usuario.", font=F_PEQUENA, bg=FONDO,
+                 fg=TEXTO_SUAVE).pack(pady=(14, 0))
 
     def iniciar_sesion(self, usuario: Usuario) -> None:
         self.usuario = usuario
@@ -536,10 +529,10 @@ class AppGUI(tk.Tk):
         combo_estado.current(2)
         combo_estado.pack(side="left", padx=(6, 16))
         self._boton(acciones, "Eliminar", eliminar, puede_gestionar, "peligro").pack(side="left")
-        self._boton(acciones, "↷ Rehacer",
+        self._boton(acciones, "Rehacer",
                     lambda: self._accion(lambda: self.servicio.rehacer(self.usuario)),
                     tipo="secundario").pack(side="right")
-        self._boton(acciones, "↶ Deshacer",
+        self._boton(acciones, "Deshacer",
                     lambda: self._accion(lambda: self.servicio.deshacer(self.usuario)),
                     tipo="secundario").pack(side="right", padx=(0, 8))
 
@@ -618,7 +611,7 @@ class AppGUI(tk.Tk):
         pasos, aprobado = self._resultado_aprobacion
         for paso in pasos:
             ok = "APROBÓ" in paso
-            tk.Label(resultado, text=f"{'✔' if ok else '✖'}  {paso}", bg=TARJETA,
+            tk.Label(resultado, text=paso, bg=TARJETA,
                      fg=EXITO if ok else ERROR, font=F_TEXTO, anchor="w", justify="left",
                      wraplength=520).pack(fill="x", pady=3)
         tk.Label(resultado, text="Hito APROBADO" if aprobado else "Hito RECHAZADO",

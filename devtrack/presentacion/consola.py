@@ -58,7 +58,7 @@ class AppConsola:
                 try:
                     self.opciones[opcion - 1][1]()
                 except DevTrackError as error:
-                    consola.print(f"[bold red]✖ {error}[/]")
+                    consola.print(f"[bold red]Error: {error}[/]")
             else:
                 consola.print("[red]Opción no válida.[/]")
 
@@ -73,18 +73,20 @@ class AppConsola:
 
     @staticmethod
     def _ok(mensaje: str) -> None:
-        consola.print(f"[green]✔ {mensaje}[/]")
+        consola.print(f"[green]{mensaje}[/]")
 
     # ---------------- sesión y proyecto ----------------
     def iniciar_sesion(self) -> None:
-        tabla = Table(title="Usuarios")
-        for col in ("#", "Nombre", "Rol", "Canales"):
-            tabla.add_column(col)
-        for i, u in enumerate(self.usuarios, 1):
-            tabla.add_row(str(i), u.nombre, u.rol.value, ", ".join(["in-app", *u.canales]))
-        consola.print(tabla)
-        indice = IntPrompt.ask("Ingresar como", choices=[str(i) for i in range(1, len(self.usuarios) + 1)])
-        self.usuario = self.usuarios[indice - 1]
+        consola.print("[bold]Iniciar sesión[/] (Ctrl+C para salir)")
+        while True:
+            correo = Prompt.ask("Correo")
+            contrasena = Prompt.ask("Contraseña", password=True)
+            try:
+                self.usuario = self.servicio.iniciar_sesion(correo, contrasena)
+                break
+            except DevTrackError as error:
+                consola.print(f"[bold red]Error: {error}[/]")
+        self._ok(f"Bienvenido(a), {self.usuario.nombre} ({self.usuario.rol.value})")
         mis = self.servicio.proyectos_de(self.usuario)
         self.proyecto = mis[0] if mis else None
 
@@ -179,7 +181,7 @@ class AppConsola:
         for paso in hito.historial_aprobacion:
             color = "green" if "APROBÓ" in paso else "red"
             consola.print(f"   [{color}]→ {paso}[/]")
-        consola.print("[bold green]Hito aprobado ✔[/]" if aprobado else "[bold red]Hito rechazado ✖[/]")
+        consola.print("[bold green]Hito APROBADO[/]" if aprobado else "[bold red]Hito RECHAZADO[/]")
 
     # ---------------- Decorator / auditoría / Singleton ----------------
     def ver_notificaciones(self) -> None:

@@ -66,6 +66,15 @@ def test_aprobacion_sprint_1_de_la_demo():
     assert not servicio.aprobar_hito(usuarios[0], proyecto, "Sprint 2", 5_000, True)
 
 
+def test_inicio_de_sesion_con_usuario_y_contrasena():
+    servicio, usuarios = cargar_demo()
+    assert servicio.iniciar_sesion("bruno@devtrack.pe", "bruno123") is usuarios[1]
+    with pytest.raises(AccesoDenegadoError):
+        servicio.iniciar_sesion("bruno@devtrack.pe", "incorrecta")
+    with pytest.raises(AccesoDenegadoError):
+        servicio.iniciar_sesion("nadie@devtrack.pe", "bruno123")
+
+
 @pytest.mark.parametrize("args, esperado", [(["--gui"], "gui"), (["--consola"], "consola")])
 def test_elegir_modo_por_argumento(args, esperado):
     assert elegir_modo(args) == esperado

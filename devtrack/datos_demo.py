@@ -16,6 +16,16 @@ USUARIOS = [
     Usuario("Felipe Ríos", "felipe@cliente.com", Rol.CLIENTE, "", ["email"]),
 ]
 
+# Contraseñas de la demostración (el sistema solo guarda su hash).
+CONTRASENAS_DEMO = {
+    "ana@devtrack.pe": "ana123",
+    "bruno@devtrack.pe": "bruno123",
+    "carla@devtrack.pe": "carla123",
+    "diego@devtrack.pe": "diego123",
+    "elena@devtrack.pe": "elena123",
+    "felipe@cliente.com": "felipe123",
+}
+
 
 def cargar_demo() -> tuple[ServicioProyectos, list[Usuario]]:
     servicio = ServicioProyectos()
@@ -43,6 +53,9 @@ def cargar_demo() -> tuple[ServicioProyectos, list[Usuario]]:
         servicio.crear_tarea(ana, proyecto, titulo, prioridad, horas, responsable, hito)
         tarea = proyecto.tareas[-1]
         tarea.estado = estado  # estado inicial de la demo (sin pasar por el historial)
+
+    for usuario in USUARIOS:
+        servicio.registrar_credencial(usuario, CONTRASENAS_DEMO[usuario.email])
 
     servicio.registro_notificaciones.clear()
     servicio.registro_auditoria.clear()

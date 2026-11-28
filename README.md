@@ -46,6 +46,9 @@ python main.py --consola   # abre directamente la consola
 El detalle de cada pantalla y el guion de la demostración están en
 `docs/04_manual_usuario.md`.
 
+Para ingresar se usa el correo y la contraseña de un usuario de demostración, por
+ejemplo `ana@devtrack.pe` con `ana123` (líder técnico). La lista completa está en el manual.
+
 ## Pruebas
 
 ```bash

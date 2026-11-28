@@ -6,6 +6,8 @@ acoplamiento: se podría cambiar la consola por una interfaz web sin tocar esto.
 """
 from __future__ import annotations
 
+import hashlib
+import secrets
 from datetime import date
 
 from devtrack.comportamiento.aprobacion import SolicitudAprobacion, solicitar_aprobacion
@@ -35,6 +37,27 @@ class ServicioProyectos:
         self._gestores: dict[str, GestorComandos] = {}
         self.registro_notificaciones: list[str] = []
         self.registro_auditoria: list[str] = []
+        self._credenciales: dict[str, tuple[str, str, Usuario]] = {}
+
+    # ---------------- inicio de sesión ----------------
+    @staticmethod
+    def _hash(contrasena: str, sal: str) -> str:
+        return hashlib.sha256(f"{sal}{contrasena}".encode("utf-8")).hexdigest()
+
+    def registrar_credencial(self, usuario: Usuario, contrasena: str) -> None:
+        """Guarda la contraseña como hash con sal; nunca se almacena en texto plano."""
+        if len(contrasena) < 6:
+            raise ValidacionError("La contraseña debe tener al menos 6 caracteres.")
+        sal = secrets.token_hex(8)
+        self._credenciales[usuario.email.lower()] = (sal, self._hash(contrasena, sal), usuario)
+
+    def iniciar_sesion(self, email: str, contrasena: str) -> Usuario:
+        """Devuelve el usuario si el correo y la contraseña coinciden."""
+        registro = self._credenciales.get(email.strip().lower())
+        if registro is None or not secrets.compare_digest(
+                registro[1], self._hash(contrasena, registro[0])):
+            raise AccesoDenegadoError("Usuario o contraseña incorrectos.")
+        return registro[2]
 
     # ---------------- permisos ----------------
     @staticmethod

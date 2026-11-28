@@ -19,21 +19,22 @@ Si el equipo no tiene Tkinter instalado, el sistema abre la consola de forma aut
 ## 4.2 Usuarios de demostración
 
 Al iniciar se carga el proyecto **App Cafetería** (cliente Café Andino S.A.C.), con
-3 sprints y 5 tareas. Se ingresa eligiendo uno de estos usuarios:
+3 sprints y 5 tareas. Se ingresa con el correo y la contraseña de uno de estos usuarios.
+Las contraseñas no se guardan en texto plano: el sistema almacena solo su hash.
 
-| Usuario | Rol | Canales de aviso | Qué puede hacer |
-|---|---|---|---|
-| Ana Torres | Líder técnico | app y correo | Crear proyectos y tareas, mover y eliminar tareas, solicitar aprobaciones |
-| Bruno Díaz | Desarrollador | app, correo y SMS | Crear, mover y eliminar tareas |
-| Carla Ruiz | Desarrollador | app | Crear, mover y eliminar tareas |
-| Diego Paz | QA | app y SMS | Mover tareas (por ejemplo, marcarlas como terminadas) |
-| Elena Vega | Gerente de proyecto | app y correo | Las mismas acciones que el líder técnico |
-| Felipe Ríos | Cliente | app y correo | Consultar el avance por hito |
+| Usuario | Correo | Contraseña | Rol | Canales de aviso | Qué puede hacer |
+|---|---|---|---|---|---|
+| Ana Torres | ana@devtrack.pe | ana123 | Líder técnico | app y correo | Crear proyectos y tareas, mover y eliminar tareas, solicitar aprobaciones |
+| Bruno Díaz | bruno@devtrack.pe | bruno123 | Desarrollador | app, correo y SMS | Crear, mover y eliminar tareas |
+| Carla Ruiz | carla@devtrack.pe | carla123 | Desarrollador | app | Crear, mover y eliminar tareas |
+| Diego Paz | diego@devtrack.pe | diego123 | QA | app y SMS | Mover tareas (por ejemplo, marcarlas como terminadas) |
+| Elena Vega | elena@devtrack.pe | elena123 | Gerente de proyecto | app y correo | Las mismas acciones que el líder técnico |
+| Felipe Ríos | felipe@cliente.com | felipe123 | Cliente | app y correo | Consultar el avance por hito |
 
 ## 4.3 Interfaz gráfica
 
-La pantalla de inicio muestra una tarjeta por usuario; basta con hacer clic en una para
-ingresar. La pantalla principal tiene una barra lateral con el usuario, el proyecto actual
+La pantalla de inicio pide el correo y la contraseña. Si los datos no coinciden, se muestra
+el mensaje "Usuario o contraseña incorrectos." y se puede intentar de nuevo. La pantalla principal tiene una barra lateral con el usuario, el proyecto actual
 y las secciones. En la parte superior se ven el nombre del proyecto, el cliente y una
 barra con el porcentaje de avance.
 
@@ -52,7 +53,7 @@ el sistema muestra un mensaje con el motivo y la aplicación sigue funcionando.
 
 ## 4.4 Consola
 
-Al iniciar se elige el usuario con su número. Luego aparece este menú:
+Al iniciar se ingresan el correo y la contraseña (la contraseña no se muestra al escribirla). Luego aparece este menú:
 
 | Opción | Qué hace | Roles |
 |---|---|---|
